@@ -20,9 +20,17 @@ env/
 
 # Test coverage and profiling
 .coverage
+.coverage.*
+coverage.xml
+htmlcov/
 .cache/
 .pytest_cache/
 *.prof
+
+# Tooling caches
+.mypy_cache/
+.ruff_cache/
+.tox/
 
 # Package build artifacts
 build/

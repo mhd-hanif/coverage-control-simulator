@@ -1,0 +1,42 @@
+# Install once with:  pre-commit install && pre-commit install --hook-type commit-msg
+default_language_version:
+  python: python3
+
+repos:
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v5.0.0
+    hooks:
+      - id: trailing-whitespace
+      - id: end-of-file-fixer
+      - id: check-yaml
+      - id: check-toml
+      - id: check-merge-conflict
+      - id: check-case-conflict
+      - id: debug-statements
+      - id: mixed-line-ending
+      - id: check-added-large-files
+        args: [--maxkb=2048] # output/*.gif are already large; keep new ones out
+      - id: no-commit-to-branch
+        args: [--branch, master]
+
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: v0.8.4
+    hooks:
+      - id: ruff
+        args: [--fix, --exit-non-zero-on-fix]
+      - id: ruff-format
+
+  - repo: https://github.com/pre-commit/mirrors-mypy
+    rev: v1.14.0
+    hooks:
+      - id: mypy
+        files: ^coverage_control/
+        additional_dependencies: [numpy>=1.21]
+
+  - repo: local
+    hooks:
+      - id: commit-message-category
+        name: commit message uses [category] prefix
+        entry: python scripts/check_commit_message.py
+        language: system
+        stages: [commit-msg]

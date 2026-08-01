@@ -1,22 +1,10 @@
-from setuptools import setup, find_packages
+"""Compatibility shim.
 
-setup(
-    name="coverage-control-simulator",
-    version="0.1.0",
-    description="A Python package for coverage control using Voronoi partitions",
-    author="Muhammad Hanif",
-    author_email="mhaniffarhat@gmail.com",
-    url="https://github.com/mhd-hanif/coverage-control-simulator",
-    packages=find_packages(),
-    install_requires=[
-        "numpy",
-        "scipy",
-        "matplotlib",
-        "pandas"
-    ],
-    classifiers=[
-        "Programming Language :: Python :: 3",
-        "License :: OSI Approved :: MIT License",
-        "Operating System :: OS Independent",
-    ],
-)
+All packaging metadata now lives in ``pyproject.toml``. This file exists only
+so that legacy ``python setup.py`` invocations and older tooling keep working;
+do not add configuration here.
+"""
+
+from setuptools import setup
+
+setup()

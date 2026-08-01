@@ -65,6 +65,7 @@ ruff check . --fix   # lint and autofix
 
 - Annotate all public functions, methods, and class attributes.
 - Use built-in generics (`list[float]`, `dict[str, Any]`), not `typing.List`.
+- Use `X | None`, not `Optional[X]` — the floor is Python 3.10.
 - Use `numpy.typing.NDArray[np.float64]` for arrays.
 - `mypy` runs in strict-ish mode on `coverage_control/`; tests are exempt.
 
@@ -128,6 +129,48 @@ Rules specific to this codebase:
   are the most common failure mode here.
 - **Document units and frames** — metres, radians, world frame vs. body frame.
 - **Cite the paper** for any implemented algorithm, in a `References` section.
+
+### Design — SOLID
+
+The target architecture in `docs/DEVELOPMENT_PLAN.md` §3 is a direct
+application of these. What each one means *here*, concretely:
+
+**S — Single responsibility.** One module, one job. The current
+`CoverageDensity` class is the counter-example to fix: it owns the grid, the
+update rule, *and* the plotting. That is three responsibilities and it is why
+the persistent-coverage update rule ended up stranded in an example script.
+Grid geometry, density evaluation, and rendering are separate modules.
+
+**O — Open/closed.** Adding a kinematic model, a controller, a density
+function, or a partition metric must mean **adding one file and one registry
+entry — never editing `Simulator`**. If a new robot model forces a change to
+the simulation loop, the abstraction is wrong. This is the single most
+important principle for this project, because "users can specify their own
+model/algorithm" is the whole product.
+
+**L — Liskov substitution.** Any `RobotModel` must work anywhere any other
+does: a Dubins car must drop into a simulation written for a single
+integrator. Practical consequence: **no `isinstance` checks on models or
+controllers in the core loop.** If a controller needs to know it is driving a
+unicycle, the design has leaked — that is exactly what the velocity-tracker
+layer exists to prevent.
+
+**I — Interface segregation.** Keep the ABCs narrow. A `Partition` must
+provide cells, centroids, and masses; only some need a neighbour graph, so
+that belongs in a separate optional protocol rather than as a method every
+implementation is forced to stub out. Better two small interfaces than one
+with `raise NotImplementedError` in half its methods.
+
+**D — Dependency inversion.** `Simulator` depends on the abstractions
+(`RobotModel`, `Partition`, `Controller`, `DensityFunction`), never on
+concrete classes. Concretes are resolved by the registry from config and
+injected in. This is also what makes the code testable — a fake controller in
+a unit test is just another implementation.
+
+Apply these with judgement, not as ceremony. Do not add an interface for
+something with exactly one implementation and no prospect of a second; the
+extension points listed above earn their abstraction because users are
+expected to plug into them.
 
 ### Naming
 
@@ -268,7 +311,7 @@ Things that are equally part of "best practice" here:
 - **`pre-commit` hooks** — ruff, ruff-format, mypy, trailing whitespace,
   end-of-file, large-file guard, and a commit-message hook enforcing the
   `[category]` prefix. Install once with `pre-commit install`.
-- **CI on GitHub Actions** — lint, type-check, and test on Python 3.9–3.12;
+- **CI on GitHub Actions** — lint, type-check, and test on Python 3.10–3.13;
   coverage uploaded and gated; docs built on every PR; nightly slow suite.
 - **`pyproject.toml`** as the single source of packaging and tool config.
   Keep runtime dependencies minimal (numpy, scipy, matplotlib, pandas);

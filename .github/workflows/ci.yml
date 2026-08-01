@@ -56,12 +56,8 @@ jobs:
           CODECOV_TOKEN: ${{ secrets.CODECOV_TOKEN }}
 
   lint:
-    name: lint and format
+    name: lint and format (advisory)
     runs-on: ubuntu-latest
-    # NOTE: non-blocking for now. The pre-v0.2 codebase has known lint and
-    # formatting violations (see docs/DEVELOPMENT_PLAN.md §2). Remove this
-    # line once `ruff check` and `ruff format --check` pass cleanly.
-    continue-on-error: true
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -69,17 +65,16 @@ jobs:
           python-version: "3.12"
           cache: pip
       - run: pip install ruff
+      # Advisory until the v0.2 cleanup lands. To make these blocking, call
+      # the tools directly instead of through the wrapper.
       - name: ruff check
-        run: ruff check --output-format=github .
+        run: scripts/ci_advisory.sh "ruff check" ruff check .
       - name: ruff format
-        run: ruff format --check --diff .
+        run: scripts/ci_advisory.sh "ruff format" ruff format --check --diff .
 
   types:
-    name: type check
+    name: type check (advisory)
     runs-on: ubuntu-latest
-    # NOTE: non-blocking for now. The pre-v0.2 codebase is largely unannotated.
-    # Remove this line once `mypy coverage_control` is clean.
-    continue-on-error: true
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -87,14 +82,13 @@ jobs:
           python-version: "3.12"
           cache: pip
       - run: pip install -e ".[dev]"
-      - run: mypy coverage_control
+      # Advisory until the package is annotated; see the note in lint above.
+      - name: mypy
+        run: scripts/ci_advisory.sh "mypy" mypy coverage_control
 
   coverage-gate:
-    name: coverage floor (85%)
+    name: coverage floor 85% (advisory)
     runs-on: ubuntu-latest
-    # NOTE: non-blocking for now. Turn this into a hard gate once the v0.2
-    # test work lands; the floors are documented in CLAUDE.md.
-    continue-on-error: true
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -102,7 +96,9 @@ jobs:
           python-version: "3.12"
           cache: pip
       - run: pip install -e ".[dev]"
-      - run: pytest -m "not slow" --cov=coverage_control --cov-fail-under=85
+      # Advisory until the v0.2 test work lands; floors are in CLAUDE.md.
+      - name: coverage floor
+        run: scripts/ci_advisory.sh "coverage floor (85%)" pytest -m "not slow" --cov=coverage_control --cov-fail-under=85
 
   build:
     name: build distribution

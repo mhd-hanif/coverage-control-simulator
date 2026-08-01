@@ -400,50 +400,50 @@ wrong it is buried. One reviewable idea per pull request is what makes the
 
 ### v0.2 remainder — housekeeping (4 PRs)
 
-| # | Theme | Depends on | Notes |
-| --- | --- | --- | --- |
-| 1 | Fix the plotting bugs: double `imshow`, headless-safe `animate_voronoi` | — | Unblocks running examples in CI |
-| 2 | Path-independent tests, `tests/data/`, shared `conftest.py` | — | Tests must pass from any directory |
-| 3 | Clear the `ruff` debt, make the lint gate blocking | 1, 2 | Pure formatting/lint; no behaviour change |
-| 4 | Contributor files: `CONTRIBUTING`, `CODE_OF_CONDUCT`, `CHANGELOG`, `CITATION.cff`, issue/PR templates | — | Required before inviting contributors |
+| # | Issue | Theme | Depends on | Notes |
+| --- | --- | --- | --- | --- |
+| 1 | #4 | Fix the plotting bugs: double `imshow`, headless-safe `animate_voronoi` | — | Unblocks running examples in CI |
+| 2 | #5 | Path-independent tests, `tests/data/`, shared `conftest.py` | — | Tests must pass from any directory |
+| 3 | #6 | Clear the `ruff` debt, make the lint gate blocking | 1, 2 | Pure formatting/lint; no behaviour change |
+| 4 | #7 | Contributor files: `CONTRIBUTING`, `CODE_OF_CONDUCT`, `CHANGELOG`, `CITATION.cff`, issue/PR templates | — | Required before inviting contributors |
 
 ### v0.3 — Bounded Voronoi, the critical path (6 PRs)
 
-| # | Theme | Depends on | Notes |
-| --- | --- | --- | --- |
-| 5 | `exceptions.py` typed hierarchy | — | Everything later raises from it |
-| 6 | `Domain`: rectangle + convex polygon, `contains`/`sample`/`area` | 5 | The bounded region cells are clipped to |
-| 7 | **Voronoi cell clipping to the domain** | 6 | The single hardest blocker in the project |
-| 8 | `Partition` ABC + `PartitionResult` + Euclidean Voronoi | 7 | The stable interface controllers consume |
-| 9 | `DensityFunction` ABC + `Uniform`, `GaussianMixture`, `FromImage` | 5 | Can proceed in parallel with 6–8 |
-| 10 | Density-weighted centroid and mass quadrature over cells | 8, 9 | Exact for uniform; grid quadrature otherwise |
+| # | Issue | Theme | Depends on | Notes |
+| --- | --- | --- | --- | --- |
+| 5 | #8 | `exceptions.py` typed hierarchy | — | Everything later raises from it |
+| 6 | #9 | `Domain`: rectangle + convex polygon, `contains`/`sample`/`area` | 5 | The bounded region cells are clipped to |
+| 7 | #10 | **Voronoi cell clipping to the domain** | 6 | The single hardest blocker in the project |
+| 8 | #11 | `Partition` ABC + `PartitionResult` + Euclidean Voronoi | 7 | The stable interface controllers consume |
+| 9 | #12 | `DensityFunction` ABC + `Uniform`, `GaussianMixture`, `FromImage` | 5 | Can proceed in parallel with 6–8 |
+| 10 | #13 | Density-weighted centroid and mass quadrature over cells | 8, 9 | Exact for uniform; grid quadrature otherwise |
 
 ### v0.4 — Robot models and the simulation loop (4 PRs)
 
-| # | Theme | Depends on | Notes |
-| --- | --- | --- | --- |
-| 11 | `RobotModel` ABC, Euler + RK4 integrators, single and double integrator | 5 | Analytic ground-truth tests |
-| 12 | Unicycle, differential drive, Dubins; input saturation and limits | 11 | Circle-of-radius-`v/ω` tests |
-| 13 | `Simulator` loop, `SimulationResult`, the registry | 8, 11 | No concrete class imported by the core |
-| 14 | Velocity trackers; heterogeneous fleets | 12, 13 | What keeps controllers kinematics-agnostic |
+| # | Issue | Theme | Depends on | Notes |
+| --- | --- | --- | --- | --- |
+| 11 | #14 | `RobotModel` ABC, Euler + RK4 integrators, single and double integrator | 5 | Analytic ground-truth tests |
+| 12 | #15 | Unicycle, differential drive, Dubins; input saturation and limits | 11 | Circle-of-radius-`v/ω` tests |
+| 13 | #16 | `Simulator` loop, `SimulationResult`, the registry | 8, 11 | No concrete class imported by the core |
+| 14 | #17 | Velocity trackers; heterogeneous fleets | 12, 13 | What keeps controllers kinematics-agnostic |
 
 ### v0.5 — Coverage controllers, the headline features (5 PRs)
 
-| # | Theme | Depends on | Notes |
-| --- | --- | --- | --- |
-| 15 | Metrics: coverage cost `H(p)`, centroid error, travel distance, recorder | 10, 13 | Needed to *prove* 16 is correct |
-| 16 | **Lloyd's algorithm** | 10, 13, 15 | Assert `H(p)` monotonically non-increasing |
-| 17 | Persistent coverage (existing issue #1) | 16 | Promotes the example's rule into the package |
-| 18 | One-time / sweep coverage | 16 | Terminates on a coverage threshold |
-| 19 | Time-varying-density Lloyd (TVD-C) | 16 | Moving importance regions |
+| # | Issue | Theme | Depends on | Notes |
+| --- | --- | --- | --- | --- |
+| 15 | #18 | Metrics: coverage cost `H(p)`, centroid error, travel distance, recorder | 10, 13 | Needed to *prove* 16 is correct |
+| 16 | #19 | **Lloyd's algorithm** | 10, 13, 15 | Assert `H(p)` monotonically non-increasing |
+| 17 | #1 | Persistent coverage | 16 | Promotes the example's rule into the package |
+| 18 | #20 | One-time / sweep coverage | 16 | Terminates on a coverage threshold |
+| 19 | #21 | Time-varying-density Lloyd (TVD-C) | 16 | Moving importance regions |
 
 ### v0.6 — Configuration and CLI, the product surface (3 PRs)
 
-| # | Theme | Depends on | Notes |
-| --- | --- | --- | --- |
-| 20 | YAML config schema, validation, registry-driven instantiation | 13 | The declarative surface from §1 |
-| 21 | `coverage-sim run\|validate\|list` CLI, `configs/` per simulation type | 20 | Plus golden-metric regression tests |
-| 22 | Batch/sweep mode, reproducibility guarantees | 21 | Same seed → identical trajectories |
+| # | Issue | Theme | Depends on | Notes |
+| --- | --- | --- | --- | --- |
+| 20 | #22 | YAML config schema, validation, registry-driven instantiation | 13 | The declarative surface from §1 |
+| 21 | #23 | `coverage-sim run\|validate\|list` CLI, `configs/` per simulation type | 20 | Plus golden-metric regression tests |
+| 22 | #24 | Batch/sweep mode, reproducibility guarantees | 21 | Same seed → identical trajectories |
 
 **22 pull requests to a usable v0.6.** v0.7 (visualization, docs site) and v1.0
 (PyPI, benchmarks, DOI) are deliberately not decomposed yet — their shape

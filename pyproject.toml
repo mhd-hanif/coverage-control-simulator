@@ -101,7 +101,10 @@ convention = "numpy"
 # mypy
 # ---------------------------------------------------------------------------
 [tool.mypy]
-python_version = "3.9"
+# No `python_version` pin: mypy >= 1.5 refuses to target 3.9, and pinning it
+# makes mypy misparse the numpy stubs and abort before checking anything.
+# It therefore analyses under whichever interpreter runs it. Ruff's
+# target-version = "py39" is what actually guards 3.9 syntax compatibility.
 files = ["coverage_control"]
 warn_return_any = true
 warn_unused_configs = true

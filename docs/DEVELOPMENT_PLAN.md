@@ -221,13 +221,14 @@ controllers independent of kinematics — the combinatorial explosion of
 ### v0.2 — Foundations *(no new features, all groundwork)*
 
 - [ ] Add `pyproject.toml`; keep `setup.py` as a shim. Declare `pandas`,
-      `python_requires=">=3.9"`, extras `[dev]`, `[viz]`.
+      `requires-python = ">=3.10"`, extras `[dev]`, `[docs]`, `[geometry]`.
 - [ ] Fix `requirements.txt` (add `pandas`).
 - [ ] Make tests path-independent (`pathlib` fixtures, `tests/data/`).
 - [ ] Remove the double `imshow` in `visualization.py`.
 - [ ] Make `animate_voronoi` headless-safe: `show=False` default, prefer the
       `pillow` writer, fall back to `ffmpeg`/`imagemagick`.
-- [ ] GitHub Actions CI: pytest on Python 3.9–3.12, `ruff` + `black --check`.
+- [ ] GitHub Actions CI: pytest on Python 3.10–3.13, plus `ruff`, `mypy` and
+      a coverage floor (advisory until the debt above is paid down).
 - [ ] Fill `CONTRIBUTING.md`, `CHANGELOG.md` (Keep a Changelog format),
       add `CODE_OF_CONDUCT.md`, issue/PR templates.
 

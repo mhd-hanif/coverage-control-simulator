@@ -65,6 +65,7 @@ ruff check . --fix   # lint and autofix
 
 - Annotate all public functions, methods, and class attributes.
 - Use built-in generics (`list[float]`, `dict[str, Any]`), not `typing.List`.
+- Use `X | None`, not `Optional[X]` — the floor is Python 3.10.
 - Use `numpy.typing.NDArray[np.float64]` for arrays.
 - `mypy` runs in strict-ish mode on `coverage_control/`; tests are exempt.
 
@@ -310,7 +311,7 @@ Things that are equally part of "best practice" here:
 - **`pre-commit` hooks** — ruff, ruff-format, mypy, trailing whitespace,
   end-of-file, large-file guard, and a commit-message hook enforcing the
   `[category]` prefix. Install once with `pre-commit install`.
-- **CI on GitHub Actions** — lint, type-check, and test on Python 3.9–3.12;
+- **CI on GitHub Actions** — lint, type-check, and test on Python 3.10–3.13;
   coverage uploaded and gated; docs built on every PR; nightly slow suite.
 - **`pyproject.toml`** as the single source of packaging and tool config.
   Keep runtime dependencies minimal (numpy, scipy, matplotlib, pandas);

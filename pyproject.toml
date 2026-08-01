@@ -7,7 +7,7 @@ name = "coverage-control-simulator"
 version = "0.1.0"
 description = "A Python package for multi-robot coverage control simulation using Voronoi partitions"
 readme = "README.md"
-requires-python = ">=3.9"
+requires-python = ">=3.10"
 license = { file = "LICENSE" }
 authors = [{ name = "Muhammad Hanif", email = "mhaniffarhat@gmail.com" }]
 keywords = [
@@ -24,10 +24,10 @@ classifiers = [
     "License :: OSI Approved :: MIT License",
     "Operating System :: OS Independent",
     "Programming Language :: Python :: 3",
-    "Programming Language :: Python :: 3.9",
     "Programming Language :: Python :: 3.10",
     "Programming Language :: Python :: 3.11",
     "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
     "Topic :: Scientific/Engineering",
 ]
 dependencies = [
@@ -67,7 +67,7 @@ include = ["coverage_control*"]
 # ---------------------------------------------------------------------------
 [tool.ruff]
 line-length = 88
-target-version = "py39"
+target-version = "py310"
 extend-exclude = ["output", "input"]
 
 [tool.ruff.lint]
@@ -101,10 +101,7 @@ convention = "numpy"
 # mypy
 # ---------------------------------------------------------------------------
 [tool.mypy]
-# No `python_version` pin: mypy >= 1.5 refuses to target 3.9, and pinning it
-# makes mypy misparse the numpy stubs and abort before checking anything.
-# It therefore analyses under whichever interpreter runs it. Ruff's
-# target-version = "py39" is what actually guards 3.9 syntax compatibility.
+python_version = "3.10"
 files = ["coverage_control"]
 warn_return_any = true
 warn_unused_configs = true
@@ -115,13 +112,11 @@ warn_redundant_casts = true
 warn_unused_ignores = true
 
 # The scientific stack ships incomplete or absent stubs; do not fail on that.
+# Keep this list to modules actually imported, so warn_unused_configs stays
+# meaningful — add shapely here when the optional geometry backend lands.
 [[tool.mypy.overrides]]
-module = ["scipy.*", "matplotlib.*", "pandas.*", "mpl_toolkits.*", "shapely.*"]
+module = ["scipy.*", "matplotlib.*", "pandas.*"]
 ignore_missing_imports = true
-
-[[tool.mypy.overrides]]
-module = ["tests.*", "examples.*"]
-ignore_errors = true
 
 # ---------------------------------------------------------------------------
 # pytest

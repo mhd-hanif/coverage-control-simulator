@@ -93,9 +93,7 @@ around obstacles) and the density function.
    in the example script, not in the package.
 6. **No configuration layer.** Every parameter is hard-coded in example
    scripts.
-7. **Packaging/infra debt:**
-   - `requirements.txt` omits `pandas`, which `agents.py` imports.
-   - `setup.py` only; no `pyproject.toml`, no `python_requires`, no extras.
+7. **Packaging/infra debt** — *partly resolved, see below:*
    - `animation.py` requires the external `imagemagick` binary and calls
      `plt.show()` unconditionally — breaks in headless/CI environments.
    - `visualization.py` calls `ax.imshow(...)` twice for the same density
@@ -104,10 +102,39 @@ around obstacles) and the density function.
      the repo root.
    - `docs/index.md`, `docs/usage.md`, `CONTRIBUTING.md`, `CHANGELOG.md` are
      empty files.
-   - No CI, no linting, no coverage reporting.
 
 None of this is wasted work — the plotting and density code is the right
 starting point. The plan below keeps it and builds the missing spine around it.
+
+### Already resolved
+
+Landed in PR #2 (`[ci] add development standards, packaging config and CI
+pipeline`), so no longer open gaps:
+
+- `pyproject.toml` is the single source of packaging and tool configuration;
+  `setup.py` is a shim. Extras: `[dev]`, `[docs]`, `[geometry]`.
+- `requirements.txt` now declares `pandas`, which `agents.py` imports.
+- Supported Python is **3.10–3.13** (3.9 is end-of-life).
+- GitHub Actions CI: tests across the version matrix on Linux, plus macOS and
+  Windows spot-checks; distribution build; headless example smoke test.
+- Ruff, mypy and a coverage floor run in CI, and `pre-commit` mirrors them
+  locally along with a `commit-msg` hook enforcing the `[category]` convention.
+- `CLAUDE.md` records the coding, testing, documentation and design standards.
+
+### Quality debt currently tracked as advisory
+
+CI runs these but does not gate on them, because gating a codebase that cannot
+pass would leave CI permanently red. Each is reported to the job summary by
+`scripts/ci_advisory.sh`. The numbers below are the baseline to work down; the
+PR that reaches zero for a check should also make that check blocking, by
+calling the tool directly instead of through the wrapper.
+
+| Check | Baseline | Blocking when |
+| --- | --- | --- |
+| `ruff check` | 3 errors | 0 errors |
+| `ruff format --check` | 11 files | 0 files |
+| `mypy coverage_control` | 10 errors | 0 errors |
+| Coverage | 18% | ≥ 85% (see §7) |
 
 ---
 
@@ -220,20 +247,24 @@ controllers independent of kinematics — the combinatorial explosion of
 
 ### v0.2 — Foundations *(no new features, all groundwork)*
 
-- [ ] Add `pyproject.toml`; keep `setup.py` as a shim. Declare `pandas`,
+- [x] Add `pyproject.toml`; keep `setup.py` as a shim. Declare `pandas`,
       `requires-python = ">=3.10"`, extras `[dev]`, `[docs]`, `[geometry]`.
-- [ ] Fix `requirements.txt` (add `pandas`).
-- [ ] Make tests path-independent (`pathlib` fixtures, `tests/data/`).
+- [x] Fix `requirements.txt` (add `pandas`).
+- [x] GitHub Actions CI: pytest on Python 3.10–3.13, plus `ruff`, `mypy` and
+      a coverage floor (advisory until the debt above is paid down).
+- [x] `pre-commit` hooks, including a `commit-msg` category check.
 - [ ] Remove the double `imshow` in `visualization.py`.
 - [ ] Make `animate_voronoi` headless-safe: `show=False` default, prefer the
       `pillow` writer, fall back to `ffmpeg`/`imagemagick`.
-- [ ] GitHub Actions CI: pytest on Python 3.10–3.13, plus `ruff`, `mypy` and
-      a coverage floor (advisory until the debt above is paid down).
+- [ ] Make tests path-independent (`pathlib` fixtures, `tests/data/`).
+- [ ] Clear the `ruff` debt and make the lint gate blocking.
 - [ ] Fill `CONTRIBUTING.md`, `CHANGELOG.md` (Keep a Changelog format),
-      add `CODE_OF_CONDUCT.md`, issue/PR templates.
+      add `CODE_OF_CONDUCT.md`, `CITATION.cff`, issue/PR templates.
 
 ### v0.3 — Environment, density, and bounded Voronoi
 
+- [ ] `coverage_control/exceptions.py` — the typed exception hierarchy every
+      later module raises from (`DegenerateCellError`, `ConfigError`, …).
 - [ ] `Domain` (rectangle + convex polygon) with `contains`, `sample`, `area`.
 - [ ] Voronoi cell clipping to the domain — the single most important missing
       piece. Half-plane intersection (Sutherland–Hodgman) against the domain
@@ -354,7 +385,85 @@ output:
 
 ---
 
-## 5. Milestone ordering rationale
+## 5. Delivery plan — one issue, one pull request
+
+The roadmap above says *what*; this section says *in what order, and in what
+size*. Each row is one GitHub issue and one pull request. They are numbered in
+dependency order: PR *n* assumes PR *n−1* has landed unless the "Depends on"
+column says otherwise.
+
+Keeping them this small is deliberate. A pull request that adds clipping *and*
+centroids *and* Lloyd is unreviewable, and if the centroid quadrature is subtly
+wrong it is buried. One reviewable idea per pull request is what makes the
+"correctness of the math matters more than speed of delivery" rule in
+`CLAUDE.md` enforceable rather than aspirational.
+
+### v0.2 remainder — housekeeping (4 PRs)
+
+| # | Theme | Depends on | Notes |
+| --- | --- | --- | --- |
+| 1 | Fix the plotting bugs: double `imshow`, headless-safe `animate_voronoi` | — | Unblocks running examples in CI |
+| 2 | Path-independent tests, `tests/data/`, shared `conftest.py` | — | Tests must pass from any directory |
+| 3 | Clear the `ruff` debt, make the lint gate blocking | 1, 2 | Pure formatting/lint; no behaviour change |
+| 4 | Contributor files: `CONTRIBUTING`, `CODE_OF_CONDUCT`, `CHANGELOG`, `CITATION.cff`, issue/PR templates | — | Required before inviting contributors |
+
+### v0.3 — Bounded Voronoi, the critical path (6 PRs)
+
+| # | Theme | Depends on | Notes |
+| --- | --- | --- | --- |
+| 5 | `exceptions.py` typed hierarchy | — | Everything later raises from it |
+| 6 | `Domain`: rectangle + convex polygon, `contains`/`sample`/`area` | 5 | The bounded region cells are clipped to |
+| 7 | **Voronoi cell clipping to the domain** | 6 | The single hardest blocker in the project |
+| 8 | `Partition` ABC + `PartitionResult` + Euclidean Voronoi | 7 | The stable interface controllers consume |
+| 9 | `DensityFunction` ABC + `Uniform`, `GaussianMixture`, `FromImage` | 5 | Can proceed in parallel with 6–8 |
+| 10 | Density-weighted centroid and mass quadrature over cells | 8, 9 | Exact for uniform; grid quadrature otherwise |
+
+### v0.4 — Robot models and the simulation loop (4 PRs)
+
+| # | Theme | Depends on | Notes |
+| --- | --- | --- | --- |
+| 11 | `RobotModel` ABC, Euler + RK4 integrators, single and double integrator | 5 | Analytic ground-truth tests |
+| 12 | Unicycle, differential drive, Dubins; input saturation and limits | 11 | Circle-of-radius-`v/ω` tests |
+| 13 | `Simulator` loop, `SimulationResult`, the registry | 8, 11 | No concrete class imported by the core |
+| 14 | Velocity trackers; heterogeneous fleets | 12, 13 | What keeps controllers kinematics-agnostic |
+
+### v0.5 — Coverage controllers, the headline features (5 PRs)
+
+| # | Theme | Depends on | Notes |
+| --- | --- | --- | --- |
+| 15 | Metrics: coverage cost `H(p)`, centroid error, travel distance, recorder | 10, 13 | Needed to *prove* 16 is correct |
+| 16 | **Lloyd's algorithm** | 10, 13, 15 | Assert `H(p)` monotonically non-increasing |
+| 17 | Persistent coverage (existing issue #1) | 16 | Promotes the example's rule into the package |
+| 18 | One-time / sweep coverage | 16 | Terminates on a coverage threshold |
+| 19 | Time-varying-density Lloyd (TVD-C) | 16 | Moving importance regions |
+
+### v0.6 — Configuration and CLI, the product surface (3 PRs)
+
+| # | Theme | Depends on | Notes |
+| --- | --- | --- | --- |
+| 20 | YAML config schema, validation, registry-driven instantiation | 13 | The declarative surface from §1 |
+| 21 | `coverage-sim run\|validate\|list` CLI, `configs/` per simulation type | 20 | Plus golden-metric regression tests |
+| 22 | Batch/sweep mode, reproducibility guarantees | 21 | Same seed → identical trajectories |
+
+**22 pull requests to a usable v0.6.** v0.7 (visualization, docs site) and v1.0
+(PyPI, benchmarks, DOI) are deliberately not decomposed yet — their shape
+depends on what the API looks like once v0.6 lands.
+
+### Definition of done, for every one of them
+
+A pull request is not ready to merge until:
+
+1. CI is green, including the gates that have been made blocking by then.
+2. New public API has NumPy-style docstrings with array shapes, units and a
+   `References` entry where an algorithm is implemented.
+3. Tests assert behaviour — invariants or analytic ground truth — not just
+   line execution.
+4. `CHANGELOG.md` has an entry.
+5. The relevant checkbox in §4 is ticked in the same pull request.
+
+---
+
+## 6. Milestone ordering rationale
 
 The dependency chain is strict and worth stating plainly:
 
@@ -370,7 +479,7 @@ of density-weighted bounded cells. It gets built first and gets the most tests.
 
 ---
 
-## 6. Testing strategy
+## 7. Testing strategy
 
 | Layer | What to test |
 | --- | --- |
@@ -387,7 +496,7 @@ animation export) runs nightly.
 
 ---
 
-## 7. Open-source readiness checklist
+## 8. Open-source readiness checklist
 
 - [x] MIT license
 - [ ] `CONTRIBUTING.md` — dev setup, style, test, PR flow
@@ -407,7 +516,7 @@ tutorial notebook.
 
 ---
 
-## 8. References to implement against
+## 9. References to implement against
 
 - Cortés, Martínez, Karatas, Bullo — *Coverage Control for Mobile Sensing
   Networks* (IEEE T-RA, 2004). The Lloyd baseline.
@@ -422,7 +531,7 @@ tutorial notebook.
 
 ---
 
-## 9. How to use this document
+## 10. How to use this document
 
 This is a living plan, not a contract. Each unchecked box should become a
 GitHub issue as it is picked up; each completed milestone should be tagged and
